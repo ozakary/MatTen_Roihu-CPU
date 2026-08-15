@@ -1,0 +1,20 @@
+#!/bin/bash
+#SBATCH --job-name=matten_predict_cpu
+#SBATCH --partition=small
+#SBATCH --account=<project>
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem-per-cpu=8GB
+#SBATCH --time=0-36:00:00
+#SBATCH --output=nmr-ml_matten-output_%j.txt
+#SBATCH --error=nmr-ml_matten-errors_%j.txt
+
+module load python-data
+source /scratch/<project>/<username>/packages/matten_installation/matten_env_cpu/bin/activate
+ulimit -s unlimited
+python3 -c "import torch; print('CUDA available:', torch.cuda.is_available())"
+python3 -u predict_atomic_tensor.py <input>.xyz <output>.csv \
+  --save_every 50 \
+  --resume \
+  --model_path "<path to checkpoint directory>" \
+  --checkpoint "<checkpoint file>.ckpt"
